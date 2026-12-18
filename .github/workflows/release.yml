@@ -3,13 +3,19 @@ name: release
 # Publishing uses npm Trusted Publishing (OIDC): no NPM_TOKEN secret is needed.
 # The first version is published manually, then configure a trusted publisher
 # on npmjs.com for this repository and release.yml. Publishing a GitHub Release
-# runs this workflow; a version already on npm is skipped.
+# runs this workflow; a version already on npm is skipped. Use workflow_dispatch
+# from main to retry after a failed publish without recreating the tag/release.
 # In the trusted publisher settings, allow direct `npm publish`: configurations
 # created after 2026-09-03 default to staged publishes only.
+#
+# Do not add `registry-url` to actions/setup-node@v7: it writes an unfilled
+# `_authToken=${NODE_AUTH_TOKEN}` .npmrc entry that breaks OIDC auth and makes
+# npm publish fail with a misleading E404.
 
 on:
   release:
     types: [published]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -33,13 +39,13 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-          registry-url: https://registry.npmjs.org
           package-manager-cache: false
 
       - name: Upgrade npm for trusted publishing
         run: npm install -g npm@latest
 
       - name: Verify tag matches package.json version
+        if: github.event_name == 'release'
         run: |
           TAG_VERSION="${GITHUB_REF_NAME#v}"
           PKG_VERSION="$(node -p "require('./package.json').version")"
@@ -48,8 +54,8 @@ jobs:
             exit 1
           fi
 
-      # The first release is published by hand. Skipping an existing version
-      # keeps that release build green instead of failing on 403.
+      # Skipping an existing version keeps a re-run release build green instead
+      # of failing on 403.
       - name: Publish to npm
         run: |
           NAME="$(node -p "require('./package.json').name")"

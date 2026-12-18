@@ -38,6 +38,64 @@ export function errorMessage(error: unknown): string {
 }
 
 /**
+ * Maps one `experimental.usage.limits` payload onto `UsageState`.
+ * Shared by the TUI client call and the Desktop HTTP response parser.
+ */
+export function usageStateFromData(raw: unknown, previous?: UsageInfo): UsageState {
+  const data = (raw ?? null) as UsageInfo | null
+  if (data === null) {
+    return { status: "empty", reason: "signed-out", workspace: previous?.workspace }
+  }
+  if (!data.go) {
+    return { status: "empty", reason: "no-go", workspace: data.workspace }
+  }
+  return { status: "ready", info: data, updatedAt: Date.now(), stale: false }
+}
+
+/** Structural shape of the Desktop `Server.RequestAsync` response. */
+export interface LimitsHttpResponse {
+  readonly ok: boolean
+  readonly status: number
+  readonly json?: unknown
+  readonly text?: string
+  readonly error?: string
+}
+
+function compactMessage(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined
+  const line = value.split("\n")[0]!.trim()
+  return line ? line.slice(0, 200) : undefined
+}
+
+function httpErrorMessage(response: LimitsHttpResponse): string {
+  const body = response.json
+  if (body !== null && typeof body === "object") {
+    const record = body as { readonly message?: unknown; readonly error?: unknown; readonly _tag?: unknown }
+    const message = compactMessage(record.message) ?? compactMessage(record.error)
+    if (message) return message
+    if (typeof record._tag === "string") {
+      const tag = compactMessage(record._tag)
+      if (tag) return tag
+    }
+  }
+  const fallback = compactMessage(response.error) ?? compactMessage(response.text)
+  if (fallback) return fallback
+  return response.status > 0 ? `Usage request failed (HTTP ${response.status})` : "Usage request failed"
+}
+
+/** Maps a raw Desktop HTTP response onto `UsageState`, keeping the previous snapshot on errors. */
+export function usageStateFromHttpResponse(response: LimitsHttpResponse, previous?: UsageInfo): UsageState {
+  if (!response.ok) {
+    return { status: "error", message: httpErrorMessage(response), previous }
+  }
+  const payload = response.json
+  if (payload === null || typeof payload !== "object" || !("data" in payload)) {
+    return { status: "error", message: "Malformed usage response", previous }
+  }
+  return usageStateFromData((payload as { readonly data?: unknown }).data, previous)
+}
+
+/**
  * Fetches the Go usage snapshot once and maps it onto `UsageState`.
  * A thrown request keeps the previous snapshot so the panel can show stale data.
  */
@@ -48,14 +106,7 @@ export async function fetchUsage(
 ): Promise<UsageState> {
   try {
     const response = await client.experimental.usage.limits({ location: { directory } })
-    const data = (response?.data ?? null) as UsageInfo | null
-    if (data === null) {
-      return { status: "empty", reason: "signed-out", workspace: previous?.workspace }
-    }
-    if (!data.go) {
-      return { status: "empty", reason: "no-go", workspace: data.workspace }
-    }
-    return { status: "ready", info: data, updatedAt: Date.now(), stale: false }
+    return usageStateFromData(response?.data ?? null, previous)
   } catch (error) {
     return { status: "error", message: errorMessage(error), previous }
   }

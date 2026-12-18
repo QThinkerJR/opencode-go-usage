@@ -1,6 +1,6 @@
 {
   "name": "@qthinker/opencode-go-usage",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "OpenCode V2 plugin that shows OpenCode Go subscription usage (5-hour, weekly, monthly) in the TUI sidebar and Desktop side panel.",
   "type": "module",
   "license": "MIT",
@@ -27,11 +27,13 @@
   "exports": {
     ".": "./src/index.ts",
     "./tui": "./src/tui/index.tsx",
-    "./gui-experimental": "./dist/gui-experimental.cjs"
+    "./gui-experimental": "./gui/plugin.toml"
   },
   "files": [
-    "src",
-    "dist",
+    "src/index.ts",
+    "src/lib",
+    "src/tui",
+    "gui",
     "README.md",
     "README.zh-CN.md",
     "CHANGELOG.md",
@@ -41,13 +43,13 @@
     "node": ">=22.18"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p src/gui/tsconfig.json",
     "test": "bun test",
-    "build:gui": "vite build",
-    "prepublishOnly": "bun run typecheck && bun test && bun run build:gui"
+    "build:gui": "node scripts/build-gui.mjs",
+    "prepublishOnly": "bun run typecheck && bun run build:gui && bun test"
   },
   "peerDependencies": {
-    "@opencode/plugin": ">=2.2.7",
+    "@opencode/plugin": ">=2.6.3",
     "@opentui/core": ">=0.8.1",
     "@opentui/solid": ">=0.8.1",
     "solid-js": ">=1.9.0"
@@ -67,15 +69,13 @@
     }
   },
   "devDependencies": {
-    "@opencode/plugin": "2.4.1",
-    "@opencode/theme": "2.4.1",
+    "@opencode/plugin": "2.6.3",
     "@opentui/core": "^0.8.1",
     "@opentui/solid": "^0.8.1",
     "@types/bun": "^1.4.3",
+    "esbuild": "^0.28.2",
     "solid-js": "^1.9.0",
-    "typescript": "^7",
-    "vite": "^7",
-    "vite-plugin-solid": "^2.11"
+    "typescript": "^7"
   },
   "publishConfig": {
     "access": "public"

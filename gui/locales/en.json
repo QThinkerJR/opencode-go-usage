@@ -1,0 +1,16 @@
+{
+  "tab.title": "Go Usage",
+  "command.open": "Open Go usage",
+  "panel.title": "OpenCode Go",
+  "refresh": "Refresh usage",
+  "loading": "Loading Go usage…",
+  "unavailable": "Usage unavailable",
+  "signedOut": "Sign in to OpenCode Console",
+  "noGo": "No Go subscription",
+  "stale": "stale",
+  "stale.help": "Showing the last known usage",
+  "limited": "LIMITED",
+  "resets.now": "Resets now",
+  "resets.in": "Resets in {{time}}",
+  "meter.used": "{{label}} usage: {{percent}}% used"
+}

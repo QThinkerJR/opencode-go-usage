@@ -5,6 +5,7 @@ coverage/
 .env
 .env.*
 dist/
+gui/init.js
 artifacts/
 *.tgz
 *.log

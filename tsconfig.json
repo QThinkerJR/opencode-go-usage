@@ -13,5 +13,6 @@
     "types": ["bun"],
     "lib": ["ES2022", "DOM", "DOM.Iterable"]
   },
-  "include": ["src", "tests", "vite.config.ts", "tools"]
+  "include": ["src", "tests", "tools"],
+  "exclude": ["src/gui"]
 }

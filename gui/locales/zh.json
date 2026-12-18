@@ -1,0 +1,16 @@
+{
+  "tab.title": "Go 用量",
+  "command.open": "打开 Go 用量",
+  "panel.title": "OpenCode Go",
+  "refresh": "刷新用量",
+  "loading": "正在加载 Go 用量…",
+  "unavailable": "无法获取用量",
+  "signedOut": "请登录 OpenCode Console",
+  "noGo": "无 Go 订阅",
+  "stale": "stale",
+  "stale.help": "显示上次已知用量",
+  "limited": "LIMITED",
+  "resets.now": "即将重置",
+  "resets.in": "{{time}} 后重置",
+  "meter.used": "{{label}} 用量：已用 {{percent}}%"
+}

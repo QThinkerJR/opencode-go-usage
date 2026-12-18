@@ -1,0 +1,8 @@
+#:schema ../node_modules/@opencode/plugin/gui-experimental/plugin.schema.json
+id = "opencode-go-usage"
+name = "OpenCode Go Usage"
+version = "0.2.0"
+contract = "1.21"
+entry = "init.js"
+description = "Shows OpenCode Go subscription usage in the Desktop side panel."
+capabilities = []
